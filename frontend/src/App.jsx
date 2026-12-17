@@ -5,6 +5,10 @@ import { useAuth } from "./features/auth/hooks/useAuth";
 
 import Register from "./features/auth/pages/Register";
 import Login from "./features/auth/pages/Login";
+import Dashboard from "./features/auth/pages/Dashboard";
+import AdminDashboard from "./features/auth/pages/AdminDashboard";
+
+import ProtectedRoute from "./components/common/ProtectedRoute";
 
 
 function Home() {
@@ -15,31 +19,35 @@ function Home() {
 
       <nav className="flex items-center justify-between px-8 py-7 md:px-16">
 
-        <h1 className="text-2xl font-bold tracking-[0.25em]">
+        <Link to="/" className="text-2xl font-bold tracking-[0.25em]">
           VELOX<span className="text-lime-400">.</span>
-        </h1>
+        </Link>
 
         <div className="flex items-center gap-6">
 
           {user ? (
             <>
-              <span className="text-sm text-gray-300">
-                Hello, {user.full_name}
-              </span>
+              <Link
+                to={
+                  user.role === "admin" || user.role === "super_admin"
+                    ? "/admin"
+                    : "/dashboard"
+                }
+                className="text-sm text-gray-300 hover:text-lime-400"
+              >
+                My Dashboard
+              </Link>
 
               <button
                 onClick={logout}
-                className="rounded-full border border-white/20 px-5 py-3 text-sm hover:bg-white hover:text-black"
+                className="rounded-full border border-white/20 px-5 py-3 text-sm"
               >
                 Logout
               </button>
             </>
           ) : (
             <>
-              <Link
-                to="/register"
-                className="text-sm text-gray-300 hover:text-lime-400"
-              >
+              <Link to="/register" className="text-sm text-gray-300">
                 Register
               </Link>
 
@@ -61,13 +69,11 @@ function Home() {
           Premium Car Rental Experience
         </p>
 
-        <h2 className="text-5xl font-bold leading-tight md:text-8xl">
+        <h1 className="text-5xl font-bold leading-tight md:text-8xl">
           Drive Beyond
           <br />
-          <span className="text-gray-500">
-            Ordinary.
-          </span>
-        </h2>
+          <span className="text-gray-500">Ordinary.</span>
+        </h1>
 
         <p className="mt-8 max-w-xl text-lg leading-8 text-gray-400">
           Discover exceptional cars. Experience ultimate comfort.
@@ -95,9 +101,37 @@ function Home() {
 function App() {
   return (
     <Routes>
+
       <Route path="/" element={<Home />} />
+
       <Route path="/register" element={<Register />} />
+
       <Route path="/login" element={<Login />} />
+
+      {/* Customer routes */}
+      <Route
+        element={<ProtectedRoute allowedRoles={["customer"]} />}
+      >
+        <Route
+          path="/dashboard"
+          element={<Dashboard />}
+        />
+      </Route>
+
+      {/* Admin routes */}
+      <Route
+        element={
+          <ProtectedRoute
+            allowedRoles={["admin", "super_admin"]}
+          />
+        }
+      >
+        <Route
+          path="/admin"
+          element={<AdminDashboard />}
+        />
+      </Route>
+
     </Routes>
   );
 }

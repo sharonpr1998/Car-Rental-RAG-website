@@ -43,9 +43,9 @@ function LoginForm() {
       const user = await login(formData);
 
       if (user.role === "admin" || user.role === "super_admin") {
-        navigate("/admin");
+         navigate("/admin", { replace: true });
       } else {
-        navigate("/");
+         navigate("/dashboard", { replace: true });
       }
 
     } catch (error) {

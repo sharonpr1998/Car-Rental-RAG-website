@@ -8,6 +8,8 @@ from sqlalchemy.ext.asyncio import AsyncSession
 from app.database.database import get_db
 from app.api.v1.auth.router import router as auth_router
 
+from app.api.v1.admin.router import router as admin_router
+
 
 # Initialize FastAPI
 app = FastAPI(
@@ -29,13 +31,17 @@ app.add_middleware(
     allow_headers=["*"],
 )
 
+app.include_router(
+    admin_router,
+    prefix="/api/v1",
+)
+
 
 # Register API Routers
 app.include_router(
     auth_router,
     prefix="/api/v1",
 )
-
 
 # Root Endpoint
 @app.get("/")
