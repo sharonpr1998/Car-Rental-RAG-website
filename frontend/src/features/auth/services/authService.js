@@ -10,10 +10,10 @@ export const registerUser = async (userData) => {
   return response.data;
 };
 
-export const loginUser = async (credentials) => {
+export const loginUser = async (userData) => {
   const response = await api.post(
     "/api/v1/auth/login",
-    credentials
+    userData
   );
 
   return response.data;
@@ -25,4 +25,16 @@ export const getCurrentUser = async () => {
   );
 
   return response.data;
+};
+
+export const refreshSession = async () => {
+  const response = await api.post(
+    "/api/v1/auth/refresh"
+  );
+
+  return response.data;
+};
+
+export const logoutUser = async () => {
+  await api.post("/api/v1/auth/logout");
 };

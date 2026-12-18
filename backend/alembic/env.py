@@ -22,7 +22,7 @@ if config.config_file_name is not None:
 from app.database.database import Base
 
 # IMPORTANT: Import your models so Alembic can detect them
-from app.models.user import User
+from app.models import User, RefreshToken
 
 target_metadata = Base.metadata
 
