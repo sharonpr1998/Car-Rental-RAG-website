@@ -15,6 +15,11 @@ class Settings(BaseSettings):
     # Set True when deployed with HTTPS.
     COOKIE_SECURE: bool = False
 
+    # Cloudinary configuration
+    CLOUDINARY_CLOUD_NAME: str
+    CLOUDINARY_API_KEY: str
+    CLOUDINARY_API_SECRET: str   
+
     model_config = SettingsConfigDict(
         env_file=".env",
         env_file_encoding="utf-8",

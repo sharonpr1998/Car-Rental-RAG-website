@@ -9,7 +9,7 @@ from app.database.database import get_db
 from app.api.v1.auth.router import router as auth_router
 
 from app.api.v1.admin.router import router as admin_router
-
+from app.api.v1.cars.router import router as cars_router
 
 # Initialize FastAPI
 app = FastAPI(
@@ -42,6 +42,8 @@ app.include_router(
     auth_router,
     prefix="/api/v1",
 )
+
+app.include_router(cars_router, prefix="/api/v1")
 
 # Root Endpoint
 @app.get("/")

@@ -1,6 +1,10 @@
 
 import axios from "axios";
 
+// --------------------------------------
+// Token management
+// --------------------------------------
+
 let accessToken = null;
 let refreshPromise = null;
 
@@ -8,39 +12,70 @@ export const setAccessToken = (token) => {
   accessToken = token;
 };
 
+// --------------------------------------
+// Axios instance
+// --------------------------------------
+
 const api = axios.create({
   baseURL: import.meta.env.VITE_API_URL,
+  timeout: 10000,
+  withCredentials: true,
+
   headers: {
     "Content-Type": "application/json",
   },
-  timeout: 10000,
-  withCredentials: true,
 });
 
-// Attach access token to requests
-api.interceptors.request.use((config) => {
-  if (accessToken) {
-    config.headers.Authorization = `Bearer ${accessToken}`;
-  }
+// --------------------------------------
+// Request interceptor
+// Attach access token
+// --------------------------------------
 
-  return config;
-});
+api.interceptors.request.use(
+  (config) => {
+    if (accessToken) {
+      config.headers.Authorization = `Bearer ${accessToken}`;
+    }
 
-// Automatically refresh expired access tokens
+    return config;
+  },
+  (error) => Promise.reject(error)
+);
+
+// --------------------------------------
+// Response interceptor
+// Handle expired access tokens
+// --------------------------------------
+
 api.interceptors.response.use(
   (response) => response,
 
   async (error) => {
     const originalRequest = error.config;
 
+    if (!originalRequest) {
+      return Promise.reject(error);
+    }
+
+    const requestUrl = originalRequest.url || "";
+
+    // Do not refresh for authentication endpoints
+    const excludedEndpoints = [
+      "/auth/login",
+      "/auth/register",
+      "/auth/refresh",
+      "/auth/logout",
+    ];
+
+    const isAuthEndpoint = excludedEndpoints.some(
+      (endpoint) => requestUrl.includes(endpoint)
+    );
+
+    // Only handle 401 errors
     if (
       error.response?.status !== 401 ||
-      !originalRequest ||
       originalRequest._retry ||
-      originalRequest.url?.includes("/auth/login") ||
-      originalRequest.url?.includes("/auth/register") ||
-      originalRequest.url?.includes("/auth/refresh") ||
-      originalRequest.url?.includes("/auth/logout")
+      isAuthEndpoint
     ) {
       return Promise.reject(error);
     }
@@ -48,13 +83,29 @@ api.interceptors.response.use(
     originalRequest._retry = true;
 
     try {
-      // Share one refresh request between concurrent API failures
+      // Share one refresh request across concurrent failures
       if (!refreshPromise) {
-        refreshPromise = api
-          .post("/api/v1/auth/refresh")
-          .then(({ data }) => {
-            setAccessToken(data.access_token);
-            return data.access_token;
+        refreshPromise = axios
+          .post(
+            `${import.meta.env.VITE_API_URL}/api/v1/auth/refresh`,
+            {},
+            {
+              withCredentials: true,
+              timeout: 10000,
+            }
+          )
+          .then((response) => {
+            const newAccessToken = response.data.access_token;
+
+            if (!newAccessToken) {
+              throw new Error(
+                "Refresh response does not contain access_token"
+              );
+            }
+
+            setAccessToken(newAccessToken);
+
+            return newAccessToken;
           })
           .catch((refreshError) => {
             setAccessToken(null);
@@ -72,10 +123,10 @@ api.interceptors.response.use(
 
       const newAccessToken = await refreshPromise;
 
+      // Retry original request with new token
       originalRequest.headers.Authorization =
         `Bearer ${newAccessToken}`;
 
-      // Retry original API request
       return api(originalRequest);
 
     } catch (refreshError) {

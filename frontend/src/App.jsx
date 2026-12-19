@@ -8,22 +8,31 @@ import Login from "./features/auth/pages/Login";
 import Dashboard from "./features/auth/pages/Dashboard";
 import AdminDashboard from "./features/auth/pages/AdminDashboard";
 
-import ProtectedRoute from "./components/common/ProtectedRoute";
+import Cars from "./features/cars/pages/Cars";
+import CarDetails from "./features/cars/pages/CarDetails";
+import AdminCars from "./features/cars/pages/AdminCars";
+import AddCar from "./features/cars/pages/AddCar";
+import EditCar from "./features/cars/pages/EditCar";
 
+import ProtectedRoute from "./components/common/ProtectedRoute";
 
 function Home() {
   const { user, logout } = useAuth();
 
   return (
     <main className="min-h-screen bg-[#090909] text-white">
-
       <nav className="flex items-center justify-between px-8 py-7 md:px-16">
-
         <Link to="/" className="text-2xl font-bold tracking-[0.25em]">
           VELOX<span className="text-lime-400">.</span>
         </Link>
 
         <div className="flex items-center gap-6">
+          <Link
+            to="/cars"
+            className="text-sm text-gray-300 hover:text-lime-400"
+          >
+            Explore Cars
+          </Link>
 
           {user ? (
             <>
@@ -40,31 +49,32 @@ function Home() {
 
               <button
                 onClick={logout}
-                className="rounded-full border border-white/20 px-5 py-3 text-sm"
+                className="rounded-full border border-white/20 px-5 py-3 text-sm hover:border-lime-400"
               >
                 Logout
               </button>
             </>
           ) : (
             <>
-              <Link to="/register" className="text-sm text-gray-300">
+              <Link
+                to="/register"
+                className="text-sm text-gray-300 hover:text-lime-400"
+              >
                 Register
               </Link>
 
               <Link
                 to="/login"
-                className="rounded-full bg-lime-400 px-6 py-3 text-sm font-semibold text-black"
+                className="rounded-full bg-lime-400 px-6 py-3 text-sm font-semibold text-black hover:bg-lime-300"
               >
                 Sign In
               </Link>
             </>
           )}
-
         </div>
       </nav>
 
       <section className="flex min-h-[75vh] flex-col justify-center px-8 md:px-16">
-
         <p className="mb-6 text-sm uppercase tracking-[0.4em] text-lime-400">
           Premium Car Rental Experience
         </p>
@@ -80,58 +90,56 @@ function Home() {
           Make every journey unforgettable.
         </p>
 
-        {!user && (
-          <div className="mt-8">
+        <div className="mt-8 flex flex-wrap gap-4">
+          <Link
+            to="/cars"
+            className="inline-block rounded-full bg-lime-400 px-8 py-4 font-semibold text-black hover:bg-lime-300"
+          >
+            Explore Our Fleet
+          </Link>
+
+          {!user && (
             <Link
               to="/register"
-              className="inline-block rounded-full bg-lime-400 px-8 py-4 font-semibold text-black"
+              className="inline-block rounded-full border border-white/20 px-8 py-4 font-semibold text-white hover:border-lime-400"
             >
               Create Your Account
             </Link>
-          </div>
-        )}
-
+          )}
+        </div>
       </section>
-
     </main>
   );
 }
 
-
 function App() {
   return (
     <Routes>
-
+      {/* Public routes */}
       <Route path="/" element={<Home />} />
-
       <Route path="/register" element={<Register />} />
-
       <Route path="/login" element={<Login />} />
 
-      {/* Customer routes */}
-      <Route
-        element={<ProtectedRoute allowedRoles={["customer"]} />}
-      >
-        <Route
-          path="/dashboard"
-          element={<Dashboard />}
-        />
+      {/* Public car routes */}
+      <Route path="/cars" element={<Cars />} />
+      <Route path="/cars/:carId" element={<CarDetails />} />
+
+      {/* Customer protected routes */}
+      <Route element={<ProtectedRoute allowedRoles={["customer"]} />}>
+        <Route path="/dashboard" element={<Dashboard />} />
       </Route>
 
-      {/* Admin routes */}
+      {/* Admin protected routes */}
       <Route
         element={
-          <ProtectedRoute
-            allowedRoles={["admin", "super_admin"]}
-          />
+          <ProtectedRoute allowedRoles={["admin", "super_admin"]} />
         }
       >
-        <Route
-          path="/admin"
-          element={<AdminDashboard />}
-        />
+        <Route path="/admin" element={<AdminDashboard />} />
+        <Route path="/admin/cars" element={<AdminCars />} />
+        <Route path="/admin/cars/new" element={<AddCar />} />
+        <Route path="/admin/cars/:carId/edit" element={<EditCar />} />
       </Route>
-
     </Routes>
   );
 }
